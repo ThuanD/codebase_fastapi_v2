@@ -20,9 +20,9 @@ class AuditEventType(Enum):
     REGISTER = "register"
     USER_CREATED = "user_created"
     USER_MANAGEMENT = "user_management"
-    PASSWORD_CHANGE = "password_change"
-    PASSWORD_RESET = "password_reset"
-    TOKEN_REFRESH = "token_refresh"
+    PASSWORD_CHANGE = "password_change"  # nosec B105 — audit event type, not a password
+    PASSWORD_RESET = "password_reset"  # nosec B105 — audit event type, not a password
+    TOKEN_REFRESH = "token_refresh"  # nosec B105 — audit event type, not a password
     DATA_ACCESS = "data_access"
     DATA_MODIFICATION = "data_modification"
     PERMISSION_CHANGE = "permission_change"

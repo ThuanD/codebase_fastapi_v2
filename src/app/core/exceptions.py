@@ -60,7 +60,7 @@ async def _business_handler(request: Request, exc: Exception) -> JSONResponse:
 
 
 async def _validation_handler(request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, RequestValidationError)
+    assert isinstance(exc, RequestValidationError)  # nosec B101 — type narrowing
     errors = exc.errors()
     detail = "; ".join(f"{'.'.join(str(loc) for loc in e['loc'])}: {e['msg']}" for e in errors)
     return _problem(status.HTTP_422_UNPROCESSABLE_CONTENT, detail)

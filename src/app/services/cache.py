@@ -26,7 +26,11 @@ class CacheService:
         """Connect to Redis."""
         try:
             client: Redis = aioredis.from_url(
-                settings.REDIS_URL, encoding="utf-8", decode_responses=True
+                settings.REDIS_URL,
+                encoding="utf-8",
+                decode_responses=True,
+                socket_connect_timeout=2.0,
+                socket_timeout=2.0,
             )
             self.redis_client = client
             self._connected = True

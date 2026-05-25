@@ -138,20 +138,28 @@ services:
     restart: unless-stopped
 
   # Nginx Reverse Proxy (Production)
-  nginx:
-    image: nginx:alpine
-    container_name: fastapi_nginx_prod
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./ssl:/etc/nginx/ssl:ro
-    depends_on:
-      - api
-    networks:
-      - fastapi_network
-    restart: unless-stopped
+  #
+  # Disabled by default — enable it by:
+  #   1. Providing `docker/nginx.conf` (server + upstream config).
+  #   2. Providing `docker/ssl/` (TLS cert + key) and binding them in.
+  #   3. Uncommenting the block below, then re-running compose with
+  #      `--profile nginx` or by removing the `profiles:` line.
+  #
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: fastapi_nginx_prod
+  #   profiles: ["nginx"]
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./ssl:/etc/nginx/ssl:ro
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - fastapi_network
+  #   restart: unless-stopped
 
 volumes:
   postgres_data:

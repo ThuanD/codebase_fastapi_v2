@@ -27,6 +27,7 @@ from src.app.middleware.graceful_shutdown import (
     RequestTimeoutMiddleware,
 )
 from src.app.middleware.metrics import MetricsMiddleware
+from src.app.middleware.rate_limit import RateLimitMiddleware
 from src.app.middleware.security import SecurityMiddleware
 from src.app.middleware.validation import ValidationMiddleware
 
@@ -80,6 +81,9 @@ app.add_middleware(MetricsMiddleware)
 
 # Add validation middleware
 app.add_middleware(ValidationMiddleware)
+
+# Add rate-limit middleware (per-IP, Redis-backed; fails open on cache outage)
+app.add_middleware(RateLimitMiddleware)
 
 # Add CORS middleware
 app.add_middleware(

@@ -42,7 +42,7 @@ async def _resolve_current_user(
         raise credentials_exception
 
     token_type = payload.get("type")
-    if token_type != "access":
+    if token_type != "access":  # nosec B105 — JWT type discriminator, not a password
         raise credentials_exception
 
     user_id_str: str | None = payload.get("sub")

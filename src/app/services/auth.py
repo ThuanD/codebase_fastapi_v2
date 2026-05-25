@@ -93,7 +93,7 @@ class AuthService:
                     message="Login successful",
                     access_token=access_token,
                     refresh_token=refresh_token,
-                    token_type="bearer",
+                    token_type="bearer",  # nosec B106 — OAuth2 token type literal
                     expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
                 )
             )
@@ -116,7 +116,7 @@ class AuthService:
                     message="Token refreshed successfully",
                     access_token=access_token,
                     refresh_token=refresh_token,
-                    token_type="bearer",
+                    token_type="bearer",  # nosec B106 — OAuth2 token type literal
                     expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
                 )
             )

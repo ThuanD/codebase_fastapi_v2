@@ -76,6 +76,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+asyncio_mode = "auto"
 filterwarnings = [
     "ignore::DeprecationWarning",
     "ignore::PendingDeprecationWarning",
@@ -100,10 +101,8 @@ markers = [
 ]
 
 [tool.bandit]
-# B101: legitimate assert usage in exception handler narrowing.
-# B104: HOST="0.0.0.0" is intentional for containerized deployment.
-# B105/B106: false positives on token type names ("bearer", "access", "password_reset"...).
-skips = ["B101", "B104", "B105", "B106"]
+# Findings are silenced per-line with `# nosec BXXX` where appropriate.
+# Keep this section so `bandit -c pyproject.toml` is the canonical entrypoint.
 
 [tool.coverage.run]
 source = ["src"]
@@ -137,7 +136,6 @@ module = [
     "jose.*",
     "celery.*",
     "bleach.*",
-    "factory.*",
 ]
 ignore_missing_imports = true
 

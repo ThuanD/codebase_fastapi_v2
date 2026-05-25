@@ -70,7 +70,7 @@ uvx ruff format src/ tests/
 uvx ruff check src/ tests/
 
 # Type checking
-uv run mypy src/
+uv run mypy -p src.app
 
 # Security check
 uv run bandit -r src/
@@ -182,22 +182,7 @@ pre-commit run --all-files
 pytest
 ```
 
-### 2. Using Spec Kit
-
-For new features, use Spec Kit workflows:
-
-```bash
-# Update specification
-/speckit.specify Add new feature for user profile management
-
-# Generate tasks
-/speckit.tasks
-
-# Implement
-/speckit.implement
-```
-
-### 3. Code Review Process
+### 2. Code Review Process
 
 1. **Self-Review**: Ensure code passes all checks
 2. **Create PR**: With clear description and testing steps
@@ -395,10 +380,11 @@ Before submitting code, ensure:
 
 ## 🆘 Getting Help
 
-1. **Documentation**: Check existing docs first
-2. **Issues**: Search GitHub issues before creating new ones
-3. **Discussions**: Use GitHub Discussions for questions
-4. **Spec Kit**: Use `/speckit.clarify` for project-specific questions
+1. **Documentation**: Check existing docs first (root `README.md`,
+   `QUICK_START.md`, and `docs/` for architecture / deployment /
+   observability).
+2. **Issues**: Search existing issues before opening new ones.
+3. **Discussions**: Use Discussions for open-ended questions.
 
 ## 📚 Additional Resources
 

@@ -91,7 +91,7 @@ uv tool run pre-commit install
 # Run quality checks
 uv run ruff check src/ tests/
 uv run ruff format src/ tests/
-uv run mypy src/
+uv run mypy -p src.app
 ```
 
 ### Testing

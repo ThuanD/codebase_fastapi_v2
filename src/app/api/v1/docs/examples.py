@@ -11,7 +11,7 @@ AUTH_EXAMPLES = {
         "description": "Create a new user account with email and password",
         "value": {
             "email": "user@example.com",
-            "password": "SecurePassword123!",
+            "password": "SecurePassword123!",  # nosec B105 — example payload in OpenAPI docs
             "full_name": "John Doe",
         },
     },
@@ -20,14 +20,14 @@ AUTH_EXAMPLES = {
         "description": "Authenticate user and receive JWT tokens",
         "value": {
             "email": "user@example.com",
-            "password": "SecurePassword123!",
+            "password": "SecurePassword123!",  # nosec B105 — example payload in OpenAPI docs
         },
     },
     "RefreshToken": {
         "summary": "Refresh JWT access token",
         "description": "Use refresh token to get new access token",
         "value": {
-            "refresh_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "refresh_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",  # nosec B105 — example JWT in OpenAPI docs
         },
     },
 }
