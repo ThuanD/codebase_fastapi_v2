@@ -1,0 +1,128 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop, "feature/*"]
+  pull_request:
+    branches: [main, develop, "feature/*"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.13"]
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: test_db
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+      redis:
+        image: redis:7
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+
+      - name: Install dependencies
+        run: |
+          uv sync --frozen --extra dev
+
+      - name: Run linting
+        run: |
+          uv run ruff check src/ tests/
+          uv run ruff format --check src/ tests/
+          uv run mypy -p src.app
+
+      - name: Run security checks
+        run: |
+          uv run bandit -r src/ -c pyproject.toml -f json -o bandit-report.json
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/test_db
+          REDIS_URL: redis://localhost:6379/0
+          SECRET_KEY: super-secret-test-key-at-least-32-chars-long
+          CELERY_BROKER_URL: redis://localhost:6379/1
+          CELERY_RESULT_BACKEND: redis://localhost:6379/2
+        run: |
+          uv run pytest tests/ -v --cov=src/ --cov-report=xml --cov-report=html
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+
+      - name: Build Docker image
+        run: |
+          docker build -t fastapi-boilerplate:test .
+
+      - name: Test Docker image
+        run: |
+          docker rm -f api-test 2>/dev/null || true
+          docker run -d --name api-test \
+            -e DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/test_db \
+            -e REDIS_URL=redis://localhost:6379/0 \
+            -e SECRET_KEY=super-secret-test-key-at-least-32-chars-long \
+            -e CELERY_BROKER_URL=redis://localhost:6379/1 \
+            -e CELERY_RESULT_BACKEND=redis://localhost:6379/2 \
+            --network host \
+            fastapi-boilerplate:test
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8000/api/v1/health/live > /dev/null; then
+              echo "API is up"; break
+            fi
+            sleep 1
+          done
+          curl -f http://localhost:8000/api/v1/health/live
+          docker logs api-test
+          docker rm -f api-test
+
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v3
+
+      - name: Install dependencies
+        run: |
+          uv sync --frozen --extra dev
+
+      - name: Run security scan
+        run: |
+          uv run bandit -r src/ -c pyproject.toml -f json -o bandit-report.json
+
+      - name: Upload security scan
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-scan
+          path: bandit-report.json
