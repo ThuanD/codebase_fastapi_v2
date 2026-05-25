@@ -2,7 +2,7 @@
 # Multi-stage build for production-ready FastAPI application
 
 # ----- Builder ---------------------------------------------------------------
-FROM python:3.13-slim AS builder
+FROM python:3.14-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -24,7 +24,7 @@ RUN uv sync --frozen --no-dev --no-install-workspace
 COPY src/ ./src/
 
 # ----- Production ------------------------------------------------------------
-FROM python:3.13-slim AS production
+FROM python:3.14-slim AS production
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
