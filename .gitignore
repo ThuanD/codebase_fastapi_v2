@@ -168,8 +168,7 @@ auto-save-list
 tramp
 .\#*
 
-# Environment variables
-.env
+# Environment variables (consolidated — .env entry near top removed as duplicate)
 .env.docker
 .env.local
 .env.development.local
@@ -269,9 +268,7 @@ ehthumbs.db
 Thumbs.db
 
 # Docker
-.dockerignore
 docker-compose.override.yml
-docker-compose.prod.yml
 .env.docker.local
 .docker/
 
