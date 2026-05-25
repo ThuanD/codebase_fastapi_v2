@@ -24,6 +24,7 @@ dependencies = [
     "bleach>=6.3.0",
     "email-validator>=2.1.0",
     "greenlet>=3.0.0",
+    "prometheus-fastapi-instrumentator>=7.0.0",
 ]
 
 [project.optional-dependencies]

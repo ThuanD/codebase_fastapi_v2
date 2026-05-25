@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from src.app.api.v1.router import api_router
 from src.app.core.celery import celery_app
@@ -94,6 +95,13 @@ app.add_middleware(TrustedHostMiddleware, allowed_hosts=["*"])
 
 # Include API router
 app.include_router(api_router, prefix="/api/v1")
+
+# Expose Prometheus scrape endpoint at /metrics.
+# Excludes the scrape endpoint itself and the liveness probe from RED
+# metrics to keep the time series clean.
+Instrumentator(
+    excluded_handlers=["/metrics", "/api/v1/health/live"],
+).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
 
 @app.get("/")
