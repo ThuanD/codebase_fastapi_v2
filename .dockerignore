@@ -1,0 +1,59 @@
+# VCS
+.git
+.gitignore
+.gitattributes
+
+# Python build / caches
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual envs
+.venv
+venv/
+env/
+.python-version
+
+# Tooling caches
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Tests are not needed inside the runtime image
+tests/
+
+# IDE / editor
+.vscode/
+.idea/
+.windsurf/
+*.swp
+.DS_Store
+
+# Local env files (never bake into images)
+.env
+.env.*
+!.env.example
+
+# Docs / project metadata not needed at runtime
+*.md
+docs/
+docker/
+.github/
+.pre-commit-config.yaml
+
+# Local DB / artifacts
+*.db
+*.sqlite
+*.log

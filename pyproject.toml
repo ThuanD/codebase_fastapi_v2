@@ -1,0 +1,158 @@
+[project]
+name = "codebase-fastapi-v2"
+version = "0.1.0"
+description = "Modern FastAPI boilerplate with clean architecture and Spec Kit"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "sqlalchemy>=2.0.0",
+    "alembic>=1.12.0",
+    "asyncpg>=0.29.0",
+    "psycopg2-binary>=2.9.0",
+    "redis>=5.0.0",
+    "celery>=5.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "bcrypt<4.1",
+    "python-jose[cryptography]>=3.3.0",
+    "python-multipart>=0.0.6",
+    "pydantic>=2.4.0",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.0.0",
+    "structlog>=25.5.0",
+    "bleach>=6.3.0",
+    "email-validator>=2.1.0",
+    "greenlet>=3.0.0",
+    "prometheus-fastapi-instrumentator>=7.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "aiosqlite>=0.19.0",
+    "factory-boy>=3.3.0",
+    "httpx>=0.25.0",
+    "pre-commit>=4.5.1",
+    "mypy>=1.10.0",
+    "jsonschema>=4.20.0",
+    "ruff>=0.5.0",
+    "types-python-jose>=3.3.0",
+    "types-passlib>=1.7.7",
+    "bandit>=1.7.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+lint.select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "UP",  # pyupgrade
+]
+lint.ignore = [
+    "E501",  # line too long, handled by ruff format
+    "B008",  # do not perform function calls in argument defaults
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.ruff.lint.isort]
+known-first-party = ["src"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --strict-config --cov=src --cov-report=term-missing"
+testpaths = ["tests"]
+python_files = ["test_*.py", "*_test.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+asyncio_mode = "auto"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: marks tests as integration tests",
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "auth: Authentication related tests",
+    "users: User management tests",
+    "tasks: Background task tests",
+    "cache: Cache related tests",
+    "security: Security related tests",
+    "api: marks tests as API tests",
+    "middleware: Middleware tests",
+    "services: Service layer tests",
+    "repositories: Repository layer tests",
+    "models: Model tests",
+    "schemas: Schema validation tests",
+    "contract: marks tests as API contract tests",
+    "performance: marks tests as performance tests",
+]
+
+[tool.bandit]
+# Findings are silenced per-line with `# nosec BXXX` where appropriate.
+# Keep this section so `bandit -c pyproject.toml` is the canonical entrypoint.
+
+[tool.coverage.run]
+source = ["src"]
+omit = [
+    "*/tests/*",
+    "*/test_*",
+    "*/conftest.py",
+    "*/api/v1/docs/*",  # OpenAPI example payloads (static data, not logic)
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+no_implicit_reexport = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = [
+    "passlib.*",
+    "jose.*",
+    "celery.*",
+    "bleach.*",
+]
+ignore_missing_imports = true
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.coverage.report]
+fail_under = 80
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@(abc\\.)?abstractmethod",
+    "\\.\\.\\.",  # Protocol / interface method stubs
+]

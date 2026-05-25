@@ -1,0 +1,82 @@
+repos:
+  # -------------------------------------------------------------------------
+  # Basic hygiene
+  # -------------------------------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^(alembic|venv|migrations)/
+
+      - id: end-of-file-fixer
+        exclude: ^(alembic|venv|migrations)/
+
+      - id: check-yaml
+        args: [--allow-multiple-documents]
+        exclude: ^(alembic|venv|migrations)/
+
+      - id: check-toml                  # validates pyproject.toml syntax
+        exclude: ^(alembic|venv)/
+
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+        exclude: ^(alembic|venv)/
+
+      - id: detect-private-key
+
+      - id: check-merge-conflict
+
+  # -------------------------------------------------------------------------
+  # Ruff — lint + format (replaces flake8, isort, black)
+  # -------------------------------------------------------------------------
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.0
+    hooks:
+      - id: ruff
+        name: ruff (lint + autofix)
+        args:
+          - --fix
+          - --exit-non-zero-on-fix   # fail if fixes were applied → dev must review
+        exclude: ^(alembic|venv|migrations)/
+        stages: [pre-commit, pre-push]
+
+      - id: ruff-format
+        name: ruff (format)
+        exclude: ^(alembic|venv|migrations)/
+        stages: [pre-commit]
+
+  # -------------------------------------------------------------------------
+  # Security — bandit (runs at pre-push, not pre-commit, to avoid slowing
+  # every commit; pip-audit requires network so stays in CI only)
+  # -------------------------------------------------------------------------
+  - repo: local
+    hooks:
+      - id: bandit
+        name: bandit (security scan)
+        entry: uv run bandit
+        language: system
+        args: [-r, app/, -c, pyproject.toml, -q]
+        pass_filenames: false
+        stages: [pre-push]
+
+  # -------------------------------------------------------------------------
+  # Spell check
+  # -------------------------------------------------------------------------
+  - repo: https://github.com/codespell-project/codespell
+    rev: v2.3.0
+    hooks:
+      - id: codespell
+        additional_dependencies: [tomli]
+        args:
+          - --ignore-words-list=nin,crate,upto,dify,selectin
+          - --skip=*.lock,*.json,*.svg,*.css
+        exclude: ^(alembic|venv)/
+
+  # -------------------------------------------------------------------------
+  # Conventional commits
+  # -------------------------------------------------------------------------
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.6.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
